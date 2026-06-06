@@ -13,32 +13,48 @@ class AudioController extends Controller
         return view('welcome');
     }
 
-    // Memproses data suara yang dikirim
-    public function store(Request $request)
+    public function upload(Request $request)
     {
-        // Pastikan ada file audio yang dikirim
+        // 1. Validasi semua data yang dikirim dari form
+        $request->validate([
+            'nama_responden' => 'required|string|max:255',
+            'pekerjaan'      => 'required|string',
+            'waktu_rekam'    => 'required|in:pagi,siang,sore',
+            'skor_fatigue'   => 'required|integer',
+            'label_fatigue'  => 'required|in:low,medium,high',
+            'audio_data'     => 'required|file',
+        ]);
+
         if ($request->hasFile('audio_data')) {
             $file = $request->file('audio_data');
-            $nama_responden = $request->input('name');
-            $kondisi = $request->input('condition');
 
-            // Membuat nama file yang unik (Contoh: 167890123_Budi_lelah.wav)
-            $nama_bersih = preg_replace('/\s+/', '_', $nama_responden); // ganti spasi jadi underscore
-            $filename = time() . '_' . $nama_bersih . '_' . $kondisi . '.wav';
+            // 2. Format variabel untuk nama file (huruf kecil, tanpa spasi)
+            $skor = $request->skor_fatigue;
+            $label = strtolower($request->label_fatigue);
+            $pekerjaan = strtolower(str_replace(' ', '', $request->pekerjaan));
+            $waktu = strtolower($request->waktu_rekam);
 
-            // Pindahkan file audio ke folder 'public/uploads/audio' di dalam project Laravel-mu
-            $file->move(public_path('uploads/audio'), $filename);
+            // 3. Merangkai nama file sesuai standar Dosen: audio_score_label_occupation_recordtime.wav
+            $fileName = "audio_{$skor}_{$label}_{$pekerjaan}_{$waktu}.wav";
 
-            // Simpan data ke Database
+            // 4. Simpan file audio ke folder public/uploads/audio
+            $file->move(public_path('uploads/audio'), $fileName);
+
+            // 5. Simpan seluruh rekam jejak ke database
             RespondentRecord::create([
-                'nama_responden' => $nama_responden,
-                'kondisi' => $kondisi,
-                'file_audio' => $filename
+                'nama_responden' => $request->nama_responden,
+                'pekerjaan'      => $request->pekerjaan,
+                'waktu_rekam'    => $request->waktu_rekam,
+                'skor_fatigue'   => $request->skor_fatigue,
+                'label_fatigue'  => $request->label_fatigue,
+                'file_audio'     => $fileName,
             ]);
 
-            return response()->json(['status' => 'success', 'message' => 'Data berhasil disimpan!']);
+            return response()->json(['message' => 'Data dan audio berhasil disimpan secara standar!'], 200);
         }
 
-        return response()->json(['status' => 'error', 'message' => 'File audio tidak ditemukan.'], 400);
+        return response()->json(['error' => 'File audio gagal diterima server'], 400);
     }
+
+
 }

@@ -11,13 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('respondent_records', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama_responden');
-        $table->enum('kondisi', ['lelah', 'tidak_lelah']);
-        $table->string('file_audio'); // Menyimpan nama file/path audio
-        $table->timestamps();
-    });
+        Schema::create('respondent_records', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_responden');
+            $table->string('pekerjaan');
+            $table->enum('waktu_rekam', ['pagi', 'siang', 'sore']);
+            $table->integer('skor_fatigue');
+            $table->enum('label_fatigue', ['low', 'medium', 'high']);
+            $table->string('file_audio');
+            $table->timestamps();
+        });
     }
 
     /**

@@ -9,6 +9,12 @@ class RespondentRecord extends Model
 {
     use HasFactory;
 
-    // Mengizinkan semua kolom diisi secara massal
-    protected $guarded = [];
+    protected $fillable = [
+        'nama_responden',
+        'pekerjaan',
+        'waktu_rekam',
+        'skor_fatigue',
+        'label_fatigue',
+        'file_audio',
+    ];
 }
