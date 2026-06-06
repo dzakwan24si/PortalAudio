@@ -7,4 +7,4 @@ use App\Http\Controllers\AudioController;
 Route::get('/', [AudioController::class, 'index']);
 
 // Jalur untuk menerima file audio dari JavaScript
-Route::post('/upload-audio', [AudioController::class, 'store']);
+Route::post('/upload-audio', [AudioController::class, 'upload']);
