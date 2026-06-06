@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\RespondentRecord; // Memanggil model yang kita buat tadi
+use App\Models\RespondentRecord;
+use Illuminate\Support\Facades\Storage; // Tambahan wajib untuk S3
 
 class AudioController extends Controller
 {
-    // Menampilkan halaman web perekam
     public function index()
     {
         return view('welcome');
@@ -15,7 +15,7 @@ class AudioController extends Controller
 
     public function upload(Request $request)
     {
-        // 1. Validasi semua data yang dikirim dari form
+        // 1. Validasi
         $request->validate([
             'nama_responden' => 'required|string|max:255',
             'pekerjaan'      => 'required|string',
@@ -28,19 +28,23 @@ class AudioController extends Controller
         if ($request->hasFile('audio_data')) {
             $file = $request->file('audio_data');
 
-            // 2. Format variabel untuk nama file (huruf kecil, tanpa spasi)
+            // 2. Format nama file
             $skor = $request->skor_fatigue;
             $label = strtolower($request->label_fatigue);
             $pekerjaan = strtolower(str_replace(' ', '', $request->pekerjaan));
             $waktu = strtolower($request->waktu_rekam);
 
-            // 3. Merangkai nama file sesuai standar Dosen: audio_score_label_occupation_recordtime.wav
             $fileName = "audio_{$skor}_{$label}_{$pekerjaan}_{$waktu}.wav";
 
-            // 4. Simpan file audio ke folder public/uploads/audio
-            $file->move(public_path('uploads/audio'), $fileName);
+            // 3. Simpan audio ke brankas Supabase S3
+            $isUploaded = Storage::disk('s3')->put($fileName, file_get_contents($file), 'public');
 
-            // 5. Simpan seluruh rekam jejak ke database
+            // JIKA GAGAL UPLOAD SUARA, STOP! Jangan simpan ke database
+            if (!$isUploaded) {
+                return response()->json(['error' => 'Gagal terhubung ke brankas S3!'], 500);
+            }
+
+            // 4. Jika suara SUKSES masuk brankas, baru simpan ke database
             RespondentRecord::create([
                 'nama_responden' => $request->nama_responden,
                 'pekerjaan'      => $request->pekerjaan,
@@ -50,11 +54,9 @@ class AudioController extends Controller
                 'file_audio'     => $fileName,
             ]);
 
-            return response()->json(['message' => 'Data dan audio berhasil disimpan secara standar!'], 200);
+            return response()->json(['message' => 'Data dan audio berhasil disimpan permanen ke Supabase!'], 200);
         }
 
         return response()->json(['error' => 'File audio gagal diterima server'], 400);
     }
-
-
 }

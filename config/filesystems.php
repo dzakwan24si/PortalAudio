@@ -49,15 +49,16 @@ return [
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
-            'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
-            'report' => false,
+            'key' => '4937c17f2402d97f82362b64a8d41ccb',
+            'secret' => 'a121d126c31ea025bd8b8fc5902449db6f8dd68aef1413e3e788ac9dc83d766a',
+            'region' => 'ap-southeast-1',
+            'bucket' => 'audio-riset',
+            'endpoint' => 'https://mmiadtmqxxfjkvzgmlrz.storage.supabase.co/storage/v1/s3',
+            'use_path_style_endpoint' => true, // Wajib true untuk Supabase
+            'throw' => true, // Paksa Laravel memunculkan error jika gagal
+            'http' => [
+                'verify' => false // Obat ampuh menembus blokir SSL Laragon
+            ],
         ],
 
     ],
